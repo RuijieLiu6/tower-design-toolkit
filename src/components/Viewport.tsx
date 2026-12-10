@@ -21,6 +21,7 @@ import { useStore, useTowers, type Phase, type Representation } from '../store'
 import CityContext, { CityLegend } from './CityContext'
 import { ShowOverlaysButton, ViewportDock, useDock, useOverlayLook, useOverlayShortcut } from './ViewportDock'
 import ImportedMass from './ImportedMass'
+import { usePhaseTools } from '../lib/workflow/phaseTools'
 import CommonsExtras from './CommonsExtras'
 import { watchCommons } from '../lib/commons'
 import ModelOverlay from './import/ModelOverlay'
@@ -691,7 +692,9 @@ export default function Viewport() {
   const look = project === 'city' && rep === 'clay' && style === 'plain' ? VISTA_LOOK : LOOKS[rep]
   // View › Façade: the solid exterior with its façade, in place of Schematic's ghost and core (17 Nov).
   const facadeView = useDisplayMode((s) => shownMode(s.mode, project)) === 'facade' && phase !== 'present'
-  const xray = rep === 'xray' && !facadeView
+  // Board 4's Material and Room Facade draw on the solid model: while one is the open Schematic tool, no x-ray.
+  const solidTool = usePhaseTools((s) => s.active.schematic === 'built.material' || s.active.schematic === 'built.room-facade')
+  const xray = rep === 'xray' && !facadeView && !solidTool
   const present = phase === 'present'
   const boardView = useStore((s) => s.boardView)
   const north = project === 'vtc' ? VTC_NORTH_DEG : 0

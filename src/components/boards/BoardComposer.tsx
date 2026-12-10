@@ -2,7 +2,9 @@
 // floor plans into frames, write titles and text, add evidence frames from the checks, tag each frame with the brief's
 // deliverable it shows. Checks and export are in SubmissionPanel.
 import { ArrowUpDown, ChevronDown, FileImage, LayoutPanelTop, Sparkles, Trash2, Upload, X } from '../icons'
-import { useEffect, useRef, useState, type ReactNode, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type DragEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useProjectWorkflow } from '../../lib/workflow/projectWorkflow'
+const SkylineViewPanel = lazy(() => import('../FourNodes').then((m) => ({ default: m.SkylineViewPanel })))
 import { A2_RATIO, BOARD_H, BOARD_W, DELIVERABLES, type Orientation, MAX_SHEETS, SHEET_SIZES, SOURCE_LABEL, TEMPLATES, boardName, templateRects, familiesUsed, imageSource, sheetName, sheetNumbers, type FrameContent, type SheetSize, type Board, type BoardImage, type DeliverableId, type Frame, type ImageSource, type TemplateId } from '../../engine/boards'
 import { drawBoard, imageSize, type EvidenceSet } from '../../lib/boardRender'
 import { hydrateBoardImages, useBoardStore } from '../../lib/boardStore'
@@ -549,6 +551,7 @@ const DRAWING_ICONS: Record<string, ReactNode> = {
 }
 
 function AddPanel({ levels, evidence }: { levels: number; evidence: Record<string, EvidenceSet> }) {
+  const skyline = useProjectWorkflow((s) => s.wf.nodes.includes('built.skyline-view'))
   const boards = useBoardStore((s) => s.boards)
   const selected = useBoardStore((s) => s.selected)
   const updateFrame = useBoardStore((s) => s.updateFrame)
@@ -578,6 +581,8 @@ function AddPanel({ levels, evidence }: { levels: number; evidence: Record<strin
         </div>
         {note && <p role="status" className="mt-2 text-meta text-emerald-300">{note}</p>}
       </div>
+      {/* Board 4's Skyline view node lives in Presentation: its panel sits here when the workflow holds it. */}
+      {skyline && <div className="border-b border-white/10 p-3" data-testid="present-skyline-view"><div className="rounded-lg bg-white text-ink"><Suspense fallback={null}><SkylineViewPanel /></Suspense></div></div>}
       <div className="p-3"><SheetLibrary evidence={evidence} /></div>
     </aside>
   )
