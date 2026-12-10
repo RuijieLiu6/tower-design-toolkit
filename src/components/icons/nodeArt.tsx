@@ -130,7 +130,7 @@ const ART: Record<string, (c: Ctx) => ReactNode> = {
   // Material (Board 4): glass, a green band and a stone podium, stacked.
   'built.material': (c) => <>{plate(c)}{box(c, 3, 3, 0.9, 10, 10, 3)}{box(c, 4.5, 4.5, 3.9, 7, 7, 4, 'w')}{box(c, 4.5, 4.5, 7.9, 7, 7, 1.6, 'g')}{box(c, 4.5, 4.5, 9.5, 7, 7, 4, 'a')}</>,
   // Room Facade (Board 4): one bay of a storey, glass between spandrels.
-  'built.room-facade': (c) => <>{plate(c)}{box(c, 4, 4, 0.9, 8, 8, 2.2)}{box(c, 4, 4, 3.1, 8, 8, 6, 'w')}{box(c, 4, 4, 9.1, 8, 8, 2.2, 'a')}</>,
+  'built.room-facade': (c) => <>{plate(c)}{box(c, 7, 3, 0.9, 2, 10, 13)}<polygon points={pts([7, 4.5, 4.5], [7, 12.5, 4.5], [7, 12.5, 11], [7, 4.5, 11])} fill={tones('w', c.h)[1]} stroke={A(c, 2)} strokeWidth={0.9} />{line(iso(7, 8.5, 4.5), iso(7, 8.5, 11), A(c, 2), 0.9)}<polygon points={pts([7, 4.5, 2], [7, 12.5, 2], [7, 12.5, 4.5], [7, 4.5, 4.5])} fill={A(c, 1)} /></>,
   // Skyline view (Board 4): the tower and the ridge behind it, seen from a point in front.
   'built.skyline-view': (c) => <>{plate(c)}<path d="M4 18 L14 11 L22 15 L30 9 L44 17" fill="none" stroke={A(c, 1)} strokeWidth={1.4} strokeLinejoin="round" />{tower(c, 12, 6, 6, 4, 4)}<circle cx={9} cy={36} r={2.2} fill={A(c, 2)} /><circle cx={9} cy={36} r={0.9} fill="#fff" />{line([9, 36], iso(8, 8, 8), A(c, 2), 1, '1.5 1.8')}</>,
   'built.f2f-use': (c) => <>{plate(c)}{box(c, 3, 3, 0.9, 9, 9, 3)}{box(c, 3, 3, 3.9, 9, 9, 4.6, 'a')}{box(c, 3, 3, 8.5, 9, 9, 3)}
