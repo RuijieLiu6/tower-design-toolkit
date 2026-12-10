@@ -36,7 +36,7 @@ export default function TowerForms() {
           </button>
         ))}
       </div>
-      {!shapeable && <p className="mt-1 text-meta text-muted">A drawn or imported mass keeps its own shape: shape it with the drawing tools.</p>}
+      {!shapeable && <p className="mt-1 text-meta text-muted">{t?.commons ? 'Vancouver Commons is shaped with its own four steps below.' : 'A drawn or imported mass keeps its own shape: shape it with the drawing tools.'}</p>}
       {shapeable && t && FORM_TYPES[type].params.map((key) => {
         const d = FORM_PARAMS[key]
         return (

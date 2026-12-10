@@ -1199,6 +1199,10 @@
             }
           }
         },
+        "commons": {
+          "type": "object",
+          "description": "Vancouver Commons shaped in the toolkit: plate, twist, waist, corner radius, ribbon runs, trees, podium, crown and the storey schedule (engine/commons.ts)."
+        },
         "drawn": {
           "type": "object",
           "description": "A mass drawn with the shape tools: footprint, holes, base, storeys, floor height, core, part, seams."

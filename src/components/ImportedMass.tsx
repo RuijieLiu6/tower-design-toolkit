@@ -3,7 +3,7 @@
 // each storey band (drawn once per band, clipped to it). Schematic: ghosted like the parametric towers, with the sliced
 // plate outlines and the core where the structure checks place it (engine/storeyWeight.ts coreCentre: placed by hand,
 // else read from the model). Open edges show red, flipped faces magenta.
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { towerFloors } from '../engine/massing'
 import DiagridLines from './DiagridLines'
@@ -14,6 +14,8 @@ import { useStore } from '../store'
 import Label from './Label'
 import { NEUTRAL_TOWER } from '../lib/displayMode'
 import { useModeColours } from '../lib/displayModeHooks'
+import { useCommonsPreview } from '../lib/commons'
+import { commonsStoreys } from '../engine/commons'
 
 const XRAY_OPACITY = 0.18
 const CORE_COLOR = '#2b3f55'
@@ -48,10 +50,16 @@ export default function ImportedMass({ t, baseZ, xray }: { t: Tower; baseZ: numb
     return out
   }, [t, m.storeys])
 
+  // Vancouver Commons while a slider moves (lib/commons.ts): the previewed storeys, and no edge lines until it settles.
+  const preview = useCommonsPreview((s) => (s.id === t.id ? s.spec : null))
+  const storeys = useMemo(() => (preview ? commonsStoreys(preview) : m.storeys), [preview, m.storeys])
   const geom = useMemo(() => (entry ? meshGeometry(entry) : null), [entry])
   const slabs = useMemo(() => (entry ? null : slabGeometry(m.storeys)), [entry, m.storeys])
-  const edges = useMemo(() => (geom ? new THREE.EdgesGeometry(geom, 30) : null), [geom])
-  const plates = useMemo(() => plateLines(m.storeys), [m.storeys])
+  const edges = useMemo(() => (geom && !preview ? new THREE.EdgesGeometry(geom, 30) : null), [geom, preview])
+  const plates = useMemo(() => plateLines(storeys), [storeys])
+  useEffect(() => () => { geom?.dispose() }, [geom])
+  useEffect(() => () => { edges?.dispose() }, [edges])
+  useEffect(() => () => { plates.dispose() }, [plates])
   const problems = useMemo(() => (entry ? problemGeometry(entry) : null), [entry])
   const sectionPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), [])
   sectionPlane.constant = baseZ + sectionLevel
@@ -100,7 +108,7 @@ export default function ImportedMass({ t, baseZ, xray }: { t: Tower; baseZ: numb
       )}
       {t.diagrid && <DiagridLines t={t} visible clip={null} />}
       <group position={[0, 0, m.top + 10]}>
-        <Label hoverKey={t.id} text={`${t.name} · ${t.height.toFixed(0)} m${t.drawn ? "" : " · imported"}${unresolved ? ' · north unresolved' : ''}`} position={[0, 0, 0]}
+        <Label hoverKey={t.id} text={`${t.name} · ${t.height.toFixed(0)} m${t.drawn ? "" : t.commons ? " · shaped" : " · imported"}${unresolved ? ' · north unresolved' : ''}`} position={[0, 0, 0]}
           color={unresolved ? '#5c3d00' : '#ffffff'} background={unresolved ? '#fdf4dd' : 'rgba(32,38,48,0.9)'} size={0.017} bold />
       </group>
       {xray && <Label text="Core position assumed central (imported mass)" position={[0, 0, -4]} size={0.011} color="#2b3f55" background="rgba(244,247,250,0.9)" />}

@@ -228,6 +228,11 @@ export interface Tower {
   autoAligned?: boolean
   /** The tower form shaping the shaft (engine/towerForms.ts, after dtmass): its type, parameters and the base it starts from. */
   form?: { type: import('./towerForms').FormType; p: Record<string, number>; base: import('./towerForms').FormBase }
+  /**
+   * Vancouver Commons (the team's competition entry) shaped in the toolkit (engine/commons.ts): the four massing steps as
+   * parameters and the entry's storey schedule. `imported` is built from it (lib/commons.ts), so every check reads it.
+   */
+  commons?: import('./commons').CommonsSpec
 }
 
 /**
