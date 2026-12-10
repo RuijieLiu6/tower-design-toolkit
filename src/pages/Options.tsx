@@ -9,6 +9,7 @@ import { TraceRecorder } from '../components/TracePanel'
 import { FlagChip, StateChip } from '../components/ui'
 import { U } from '../components/Units'
 import { USES, type Tower } from '../engine/types'
+import { towerFloors } from '../engine/massing'
 import { navigate } from '../lib/route'
 import {
   BRIEF_WEIGHTS, compareNode, CRITERIA, criterionLabel, criterionScores, explainDifference, MAX_OPTIONS, nodeSummaries, weightedTotal, weightsChanged,
@@ -40,7 +41,9 @@ const topOf = (o: OptionRecord) => Math.max(0, ...o.design.towers[o.design.proje
 function Massing({ o, color, top, baseline }: { o: OptionRecord; color: string; top: number; baseline: number | null }) {
   const towers = o.design.towers[o.design.project]
   const W = 300, H = 120, base = H - 10
-  const xs = towers.flatMap((t) => [t.x - Math.max(t.width, t.podiumWidth) / 2, t.x + Math.max(t.width, t.podiumWidth) / 2])
+  // An imported or shaped tower (Vancouver Commons) is drawn storey by storey: each storey's width across the elevation.
+  const across = (t: Tower) => (t.imported ? t.imported.storeys.map((s) => { const a = (t.rotation * Math.PI) / 180, xs = s.loops.flat().map(([x, y]) => t.x + x * Math.cos(a) - y * Math.sin(a)); return { s, x0: Math.min(...xs), x1: Math.max(...xs) } }).filter((r) => Number.isFinite(r.x0)) : [])
+  const xs = towers.flatMap((t) => (t.imported ? across(t).flatMap((r) => [r.x0, r.x1]) : [t.x - Math.max(t.width, t.podiumWidth) / 2, t.x + Math.max(t.width, t.podiumWidth) / 2]))
   const minX = Math.min(...xs, -60), maxX = Math.max(...xs, 60)
   const k = Math.min((W - 40) / (maxX - minX), (H - 22) / top)
   const left = (W - (maxX - minX) * k) / 2
@@ -61,7 +64,16 @@ function Massing({ o, color, top, baseline }: { o: OptionRecord; color: string; 
       <rect x="0" y="0" width={W} height={H} fill="var(--color-paper)" />
       <line x1="4" x2={W - 4} y1={base} y2={base} stroke="var(--color-ink)" strokeWidth="1" />
       {baseline !== null && <><line x1="8" x2={W - 8} y1={base - baseline * k} y2={base - baseline * k} stroke="var(--color-muted)" strokeWidth="0.8" strokeDasharray="3 3" /><text x={W - 8} y={base - baseline * k - 3} fontSize="7.5" textAnchor="end" fill="var(--color-muted)"><U>{`baseline ${Math.round(baseline)} m`}</U></text></>}
-      {towers.map((t) => (
+      {towers.filter((t) => t.imported).map((t) => {
+        const use = new Map(towerFloors(t).map((f) => [f.level, f.use]))
+        return (
+          <g key={t.id} data-storeys={t.imported!.storeys.length}>
+            {across(t).map(({ s, x0, x1 }) => <rect key={s.level} x={X(x0)} y={base - s.z1 * k} width={Math.max(0.3, (x1 - x0) * k)} height={Math.max(0.2, (s.z1 - s.z0) * k)} fill={s.hasFloor ? USES[use.get(s.level) ?? s.use].color : 'none'} stroke={s.hasFloor ? 'none' : 'var(--color-ink)'} strokeWidth="0.4" />)}
+            <text x={X(t.x)} y={base - t.height * k - 3} fontSize="8" textAnchor="middle" fill="var(--color-ink)"><U>{`${Math.round(t.height)} m`}</U></text>
+          </g>
+        )
+      })}
+      {towers.filter((t) => !t.imported).map((t) => (
         <g key={t.id}>
           {t.podiumHeight > 0 && <rect x={X(t.x - t.podiumWidth / 2)} y={base - t.podiumHeight * k} width={t.podiumWidth * k} height={t.podiumHeight * k} fill={USES[t.podiumUse].color} opacity={0.75} />}
           {shaft(t)}
