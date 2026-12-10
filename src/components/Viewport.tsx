@@ -752,7 +752,7 @@ export default function Viewport() {
           {/* Real Vancouver outside Present: Vista's viewport layout (mode tabs, compass column, caption, legend, place labels). */}
           {project === 'city' && !present && !hidden && <><SitePlaceLabels /><HigherBuildingsLabel /><VistaChrome /></>}
           {/* Not at eye level (Observer: its corner map takes the bottom right, and the view is not an axonometric). */}
-          {phase === 'advanced' && sel && !hidden && !looking && <TitleBlock t={sel} facade={facadeView} clear={dockOpen ? 'right-[21.5rem]' : project === 'city' ? 'right-3' : 'right-12'} />}
+          {phase === 'advanced' && sel && !hidden && !looking && !solidTool && <TitleBlock t={sel} facade={facadeView} clear={dockOpen ? 'right-[21.5rem]' : project === 'city' ? 'right-3' : 'right-12'} />}
         </div>
       </div>
       {/* While the Real Vancouver map is still downloading: how much has arrived (Ruijie, 7 Nov). */}
