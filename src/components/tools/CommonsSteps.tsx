@@ -7,7 +7,7 @@ import { useStore, useTowers } from '../../store'
 import { towerFloors } from '../../engine/massing'
 import { fsrSummary } from '../../engine/vtcRules'
 import { ribbonArea, treesShown, type CommonsParams } from '../../engine/commons'
-import { applyCommonsPlate, commitCommonsPreview, commonsDataNow, previewCommons, setCommons, useCommonsPreview } from '../../lib/commons'
+import { applyCommonsPlate, applyCommonsProgramme, commitCommonsPreview, commonsDataNow, previewCommons, setCommons, useCommonsPreview } from '../../lib/commons'
 import { breakStep } from '../../lib/project/history'
 import Help from '../Help'
 
@@ -125,5 +125,23 @@ export default function CommonsSteps() {
         </dl>
       )}
     </section>
+  )
+}
+
+/** The entry's programme in one action (Program tool, also under Program value & land residual): R254's uses floor by floor. */
+export function CommonsProgramme({ t }: { t: import('../../engine/types').Tower }) {
+  const [busy, setBusy] = useState(false)
+  const applied = !!t.floorUses && (t.skyLobbies ?? []).includes(29) && (t.plantLevels ?? []).includes(31)
+  return (
+    <div className="border-b border-line px-3 py-3" data-testid="commons-programme-card">
+      <h4 className="flex items-center gap-1.5 text-control font-semibold text-ink">Programme preset
+        <Help label="About the Vancouver Commons programme">The competition entry&apos;s programme (R254): Forest Hall and Canopy Garden (civic), market floor, plant floors L04, L31 and L52, offices to L49 with the Sky Commons sky room at L28–L30, hotel from the Cloud Garden sky lobby (L50), homes L65–L74; three basement levels to the site edge; the stepped round core read as a square of the same area. It sets the floor uses, sky lobbies, sky room, plant and outrigger floors, public stops, decks and basement. Ctrl+Z undoes it.</Help>
+      </h4>
+      <button type="button" data-testid="commons-programme" aria-pressed={applied} disabled={busy} onClick={async () => { setBusy(true); await applyCommonsProgramme(t.id); setBusy(false) }}
+        className={`mt-2 flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-left text-control outline-none focus-visible:ring-2 focus-visible:ring-accent ${applied ? 'border-accent bg-accent/[0.08] text-ink' : 'border-line bg-panel text-ink hover:border-accent'}`}>
+        <span className="min-w-0"><span className="block font-semibold">Vancouver Commons</span><span className="block text-meta text-muted">competition entry · civic, office, hotel, homes</span></span>
+        <span className="shrink-0 text-meta font-semibold text-accent-hover">{applied ? 'Applied' : 'Apply'}</span>
+      </button>
+    </div>
   )
 }

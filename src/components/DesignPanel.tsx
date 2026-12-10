@@ -23,6 +23,7 @@ import IconTile from './IconTile'
 import { useShallow } from 'zustand/react/shallow'
 import Help from './Help'
 import { GenerateFold, MassingEditCard, useMassingEditSession } from './MassingEditPanel'
+import { CommonsProgramme } from './tools/CommonsSteps'
 
 function ProgramIcon({ use, small = false }: { use: UseId; small?: boolean }) {
   const Icon = PROGRAM_ICONS[use]
@@ -270,6 +271,7 @@ export function ProgramTool() {
   })()
   return (
     <>
+      {t.commons && <CommonsProgramme t={t} />}
       {!t.imported && (
         <ToolBlock title={`Bands, bottom → top · ${t.name}`} right={<button onClick={() => up({ bands: [...norm(t.bands).map((b) => ({ ...b, share: b.share * 0.9 })), { use: 'office', share: t.bands.length ? 0.1 : 1 }] })} className="flex h-7 items-center gap-1 rounded-lg px-1.5 text-control text-accent-hover hover:bg-subtle"><Plus size={14} />Band</button>}>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
