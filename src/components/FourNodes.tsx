@@ -78,11 +78,11 @@ export function HeightPanel() {
 // ---------------------------------------------------------------- Material
 function Swatches({ list, value, onPick, group, label }: { list: MaterialPick[]; value: string; onPick: (id: string) => void; group: string; label: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex items-center gap-1 text-meta">
-      <span className="w-14 shrink-0 text-muted">{label}</span>
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-1 text-meta">
+      <span className="col-span-3 text-muted">{label}</span>
       {list.map((m) => (
         <button key={m.id} type="button" role="radio" aria-checked={value === m.id} data-testid={`material-${group}-${m.id}`} onClick={() => onPick(m.id)} title={m.word}
-          className={`flex min-w-0 flex-1 items-center gap-1 rounded-md border px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent ${value === m.id ? 'border-accent bg-accent/[0.08]' : 'border-line bg-panel hover:border-accent'}`}>
+          className={`flex min-w-0 items-center gap-1 rounded-md border px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent ${value === m.id ? 'border-accent bg-accent/[0.08]' : 'border-line bg-panel hover:border-accent'}`}>
           <span className="h-4 w-4 shrink-0 rounded-sm border border-black/10" style={{ background: m.color }} aria-hidden /><span className="truncate">{m.word}</span>
         </button>
       ))}
@@ -104,7 +104,7 @@ export function MaterialPanel() {
   return (
     <section data-testid="material-panel" className="grid gap-1.5 px-3 py-2">
       <Head title="Material" help="The glass, the green ribbon bands and the podium finish of Vancouver Commons, drawn on the model in the Geometry view. Illustrative colours: no thermal, carbon or cost value is read from a pick." />
-      <div className="flex items-center justify-between gap-2 text-meta">
+      <div className="flex min-w-0 items-center justify-between gap-2 pr-1 text-meta">
         <span className="text-ink">Show materials</span>
         <button type="button" role="switch" aria-checked={!!m} aria-label="Show materials" data-testid="material-on" onClick={() => set(m ? null : {})}
           className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent ${m ? 'bg-accent' : 'bg-slate-300'}`}>
