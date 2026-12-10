@@ -68,3 +68,28 @@ export function to3dm(rh: any, scene: ExportScene, o: { northDeg: number; lat: n
   } catch { /* older rhino3dm: north stays in the document user text */ }
   return doc.toByteArray()
 }
+
+/**
+ * Binary STL of every solid (for 3D printing and render tools): one triangle soup, Z up, 1 unit = 1 m. Slicers read
+ * units as millimetres, so the file opens at 1:1000 (a 305 m tower prints 305 mm tall); scale it there for other sizes.
+ * Curves (site lines) have no surface and are left out. Normals are written from the winding.
+ */
+export function toStl(scene: ExportScene, header = 'Tower Design Toolkit massing, metres, Z up'): Uint8Array {
+  const tris = scene.solids.reduce((n, s) => n + Math.floor(s.indices.length / 3), 0)
+  const buf = new ArrayBuffer(84 + 50 * tris), v = new DataView(buf), u8 = new Uint8Array(buf)
+  for (let i = 0; i < Math.min(80, header.length); i++) u8[i] = header.charCodeAt(i) & 0x7f
+  v.setUint32(80, tris, true)
+  let o = 84
+  for (const s of scene.solids) {
+    const p = s.positions
+    for (let i = 0; i + 2 < s.indices.length; i += 3) {
+      const a = s.indices[i] * 3, b = s.indices[i + 1] * 3, c = s.indices[i + 2] * 3
+      const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], wx = p[c] - p[a], wy = p[c + 1] - p[a + 1], wz = p[c + 2] - p[a + 2]
+      let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l
+      for (const f of [nx, ny, nz, p[a], p[a + 1], p[a + 2], p[b], p[b + 1], p[b + 2], p[c], p[c + 1], p[c + 2]]) { v.setFloat32(o, f, true); o += 4 }
+      v.setUint16(o, 0, true); o += 2
+    }
+  }
+  return u8
+}

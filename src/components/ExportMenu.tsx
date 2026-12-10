@@ -20,7 +20,7 @@ function save(data: BlobPart, name: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 4000)
 }
 
-export type ModelFormat = '3dm' | 'obj' | 'glb'
+export type ModelFormat = '3dm' | 'obj' | 'glb' | 'stl'
 /** The massing as the writers take it (the transfer centre shows its counts before anything is written). */
 export function exportScene() {
   const s = useStore.getState()
@@ -43,6 +43,9 @@ export async function exportModel(kind: ModelFormat): Promise<string> {
       const [{ toObj }, { zipSync, strToU8 }] = await Promise.all([import('../lib/export/writers'), import('fflate')])
       const { obj, mtl } = toObj(sc, `${base}.mtl`)
       save(zipSync({ [`${base}.obj`]: strToU8(obj), [`${base}.mtl`]: strToU8(mtl) }) as BlobPart, `${base}-obj.zip`, 'application/zip')
+    } else if (kind === 'stl') {
+      const { toStl } = await import('../lib/export/writers')
+      save(toStl(sc) as BlobPart, `${base}.stl`, 'model/stl')
     } else {
       const { toGlb } = await import('../lib/export/gltf')
       save(await toGlb(sc), `${base}.glb`, 'model/gltf-binary')

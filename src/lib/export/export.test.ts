@@ -8,7 +8,7 @@ import { read3dmWith } from '../import/rhino'
 import { stageA, stageB, stageC, topology, type ImportOptions, type ProjectFrame } from '../import/pipeline'
 import type { RawImport } from '../import/types'
 import { LAYER, buildScene, prism } from './scene'
-import { to3dm, toObj } from './writers'
+import { to3dm, toObj, toStl } from './writers'
 
 const vtc: Tower = {
   id: 't1', name: 'Tower 1', x: -20, y: 0, rotation: 0, width: 46, depth: 46, height: 285, f2f: 4.2,
@@ -74,5 +74,19 @@ describe('round trip through the import pipeline', () => {
     const o = doc.objects().get(0)
     expect(o.attributes().getUserString('use')).toBe(floors[0].use)
     expect(doc.strings().count).toBeGreaterThanOrEqual(8) // units, up axis, frame, north, datum, content, LOD, date
+  })
+})
+
+describe('STL export', () => {
+  it('writes every solid triangle into a binary STL of the right size', () => {
+    const sc = buildScene([vtc], opts)
+    const tris = sc.solids.reduce((n, s) => n + s.indices.length / 3, 0)
+    const b = toStl(sc)
+    const v = new DataView(b.buffer)
+    expect(v.getUint32(80, true)).toBe(tris)
+    expect(b.byteLength).toBe(84 + 50 * tris)
+    let zMax = -Infinity
+    for (let i = 0; i < tris; i++) for (let k = 0; k < 3; k++) zMax = Math.max(zMax, v.getFloat32(84 + i * 50 + 12 + k * 12 + 8, true))
+    expect(zMax).toBeCloseTo(Math.max(...sc.solids.flatMap((s) => s.positions.filter((_, i) => i % 3 === 2))), 3)
   })
 })

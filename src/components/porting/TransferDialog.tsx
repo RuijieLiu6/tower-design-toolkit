@@ -207,8 +207,8 @@ function ExportPane({ c, purpose, initialPhase }: { c: Capability; purpose: Expo
   if (purpose === 'geometry') return (
     <div>{head}
       <fieldset className="mt-2"><legend className="text-meta font-semibold text-muted">Format</legend>
-        {([['3dm', 'Rhino (.3dm)', 'Layer per use; role, use, level and provenance as user text; north on the Earth anchor'], ['obj', 'OBJ + MTL (.zip)', 'SketchUp and most tools; metres, Y up; one material per layer'], ['glb', 'glTF (.glb)', 'Blender, web viewers and render tools; user text in extras']] as const).map(([k, l, n]) => (
-          <label key={k} className="mt-1 flex items-start gap-2 rounded-lg px-2 py-1 hover:bg-subtle"><input type="radio" name="geo-kind" value={k} checked={kind === k} onChange={() => setKind(k)} data-kind={k} className="mt-1" /><span><span className="block text-control font-semibold text-ink">{l}</span><span className="block text-meta text-muted">{n}</span></span></label>))}
+        {([['3dm', 'Rhino (.3dm)', 'Layer per use; role, use, level and provenance as user text; north on the Earth anchor'], ['obj', 'OBJ + MTL (.zip)', 'SketchUp and most tools; metres, Y up; one material per layer'], ['glb', 'glTF (.glb)', 'Blender, web viewers and render tools; user text in extras'], ['stl', 'STL (.stl, binary)', '3D printing: every solid in one file, metres (opens at 1:1000 in a slicer); no layers or user text']] as const).map(([k, l, n]) => (
+          <label key={k} className="mt-1 flex items-start gap-2 rounded-lg px-2 py-1 hover:bg-subtle"><input type="radio" name="geo-kind" value={k} checked={kind === k} onChange={() => setKind(k)} data-kind={k} data-testid={`export-format-${k}`} className="mt-1" /><span><span className="block text-control font-semibold text-ink">{l}</span><span className="block text-meta text-muted">{n}</span></span></label>))}
       </fieldset>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5" data-testid="transfer-preview">
         {row('Content', `${scene?.solids.length ?? 0} solids on ${scene?.layers.length ?? 0} layers: the massing, one closed solid per storey (LOD 100), imported meshes as imported`)}
