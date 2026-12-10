@@ -23,6 +23,7 @@ import { breakStep } from '../lib/project/history'
 import { NumberField } from './ui'
 import Help from './Help'
 import { flyToFitAz } from './VistaLook'
+import { useBoardStore } from '../lib/boardStore'
 
 function useTower(): Tower | null {
   const towers = useTowers()
@@ -207,7 +208,9 @@ export function SkylineViewPanel() {
     if (!o) return
     // The viewer stands at the reading's bearing, turned from true to the model frame; the camera keeps the viewer's low angle (5° at least).
     const az = (o.bearing + 180 + trueNorthDeg(project)) % 360
-    flyToFitAz([[t.x - 40, t.y - 40, 0], [t.x + 40, t.y + 40, t.height]], Math.max(5, o.top.deg), az, 200)
+    // From the Presentation page the model is behind the sheets: go back to the model first, then fly.
+    const fly = () => flyToFitAz([[t.x - 40, t.y - 40, 0], [t.x + 40, t.y + 40, t.height]], Math.max(5, o.top.deg), az, 200)
+    if (useBoardStore.getState().open) { useBoardStore.getState().setOpen(false); setTimeout(fly, 400) } else fly()
   }
   let svg: ReactNode = null
   if (o && o.outline.length) {
