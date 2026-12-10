@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react'
 import * as THREE from 'three'
 import { cellsMesh, crownMesh, podiumMesh, treesShown, type Mesh } from '../engine/commons'
 import { NEUTRAL_TOWER } from '../lib/displayMode'
+import { colorOf, GREEN, PODIUM } from '../lib/commonsMaterials'
 import type { Tower } from '../engine/types'
 import { commonsDataNow, loadCommonsData, useCommonsPreview } from '../lib/commons'
 
@@ -25,10 +26,10 @@ export default function CommonsExtras({ t, baseZ, xray }: { t: Tower; baseZ: num
   const broad = useMemo(() => trees.filter((x) => !x.k.startsWith('conifer')), [trees])
   return (
     <group position={[t.x, t.y, baseZ]} rotation={[0, 0, (t.rotation * Math.PI) / 180]} visible={!xray}>
-      {cells && <mesh geometry={cells} receiveShadow castShadow><meshStandardMaterial color={PLANTED} roughness={0.95} /></mesh>}
+      {cells && <mesh geometry={cells} receiveShadow castShadow><meshStandardMaterial color={s.materials ? colorOf(GREEN, s.materials.green) : PLANTED} roughness={0.95} /></mesh>}
       {/* Crown blades: light, without edge lines (120 blades would read as a dark block). */}
       {crown && <mesh geometry={crown} castShadow receiveShadow><meshStandardMaterial color="#f4f4f1" roughness={0.6} side={THREE.DoubleSide} /></mesh>}
-      {podium && <mesh geometry={podium} castShadow receiveShadow><meshStandardMaterial color={NEUTRAL_TOWER.fill} roughness={0.9} side={THREE.DoubleSide} /></mesh>}
+      {podium && <mesh geometry={podium} castShadow receiveShadow><meshStandardMaterial color={s.materials ? colorOf(PODIUM, s.materials.podium) : NEUTRAL_TOWER.fill} roughness={0.9} side={THREE.DoubleSide} /></mesh>}
       {podiumEdges && <lineSegments geometry={podiumEdges}><lineBasicMaterial color={NEUTRAL_TOWER.edge} transparent opacity={0.8} /></lineSegments>}
       <Trees list={conifers} kind="cone" color={CONIFER} />
       <Trees list={broad} kind="ball" color={BROAD} />

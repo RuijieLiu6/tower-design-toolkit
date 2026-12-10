@@ -269,7 +269,9 @@ export default function WorkflowSequence() {
 export const infoOf = (e: ToolEntry): Info => ({ id: e.id, name: e.name, word: e.word, phase: e.phase, design: e.kind === 'design', category: e.category })
 
 /** A gap between columns: the forward wire through it, and the drop target while a drag is on. */
-function SlotMark({ after, active, over, words, reduced }: { after: string; active: boolean; over: boolean; words: string | null; reduced: boolean }) {
+// The drop words bubble under the gap is left out (10 Dec recorder note: a large dark label over the cards during a drag);
+// the accent bar shows the drop place, and the drop is announced to screen readers as before.
+function SlotMark({ after, active, over, reduced }: { after: string; active: boolean; over: boolean; words: string | null; reduced: boolean }) {
   return (
     <span data-slot={after} data-testid={`slot-${after}`} data-over={over ? '' : undefined} data-active={active ? '' : undefined} aria-hidden
       className={`relative flex shrink-0 self-stretch ${active ? 'w-12' : 'w-7'} ${reduced ? '' : 'transition-[width] duration-150 ease-standard'}`} style={{ minHeight: WIRE_Y + 24 }}>
@@ -277,7 +279,6 @@ function SlotMark({ after, active, over, words, reduced }: { after: string; acti
         <span className="h-px flex-1" style={{ background: UI.edge }} /><ArrowRight size={12} style={{ color: UI.edge, marginLeft: -4 }} />
       </span>
       {active && <span className={`absolute inset-y-1 left-1/2 w-1.5 -translate-x-1/2 rounded-full ${over ? 'bg-accent' : 'bg-accent/25'}`} />}
-      {over && words && <span className="absolute left-1/2 z-20 w-48 -translate-x-1/2 rounded-lg bg-ink px-2 py-1 text-center text-meta text-white shadow-float" style={{ top: WIRE_Y + 28 }}>{words}</span>}
     </span>
   )
 }

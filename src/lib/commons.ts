@@ -53,7 +53,7 @@ export async function applyCommonsPlate(): Promise<string | null> {
 }
 
 /** Steps 2–4: change the shaping parameters (no undo step of its own: a slider drag is grouped by the caller). */
-export function setCommons(id: string, patch: Partial<CommonsParams>) {
+export function setCommons(id: string, patch: Partial<CommonsParams> | Partial<CommonsSpec>) {
   const s = useStore.getState(), t = s.towers[s.project].find((x) => x.id === id)
   if (!t?.commons) return
   s.updateTower(id, commonsFields(t, { ...t.commons, ...patch }))
@@ -129,7 +129,7 @@ export const useCommonsPreview = create<{ id: string | null; spec: CommonsSpec |
 const COMMIT_MS = 450
 let commitTimer: ReturnType<typeof setTimeout> | null = null
 
-export function previewCommons(id: string, patch: Partial<CommonsParams>) {
+export function previewCommons(id: string, patch: Partial<CommonsParams> | Partial<CommonsSpec>) {
   const s = useStore.getState(), t = s.towers[s.project].find((x) => x.id === id)
   if (!t?.commons) return
   const pv = useCommonsPreview.getState()

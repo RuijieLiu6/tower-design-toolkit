@@ -161,6 +161,12 @@ export function evidenceGroups(i: EvidenceInput): Record<string, unknown> {
     'built.wind-study': windStudyRules(Math.max(0, ...towers.map((t) => t.height))),
     'built.mobility': mobilityCheck(towers, DEFAULT_MOBILITY, { project: i.project, transitLink: i.transitLink, homeM2: i.liftPresets.homeM2, hotelM2PerKey: i.liftPresets.hotelM2PerKey }).rules,
     'built.facade': facade.rules,
+    // Board 4's thin nodes read other engines' lines (10 Dec demo): Room Facade and Material the facade's, Height the
+    // storey heights and the competition's height line, Skyline view the viewpoint readings.
+    'built.room-facade': facade.rules,
+    'built.material': facade.rules,
+    'built.tower-height': [...(vtc ? vtcRules(towers, { fsrTier: i.fsrTier, transitLink: i.transitLink }).filter((r) => /height/i.test(r.label)) : []), ...towers.map((t) => f2fUse(t, towerFloors(t)).rules)],
+    'built.skyline-view': towers.map((t) => { const vp = viewpointReadings(t, { site: viewSite(i.project, i.silhouetteGround), contrast: i.silhouetteContrast, context: skyContext(towers, t, i.silhouetteContext), viewpoints: i.silhouetteViewpoints }); return viewpointRules(vp.qe, vp.others) }),
     'built.silhouette': towers.map((t) => {
       const context = skyContext(towers, t, i.silhouetteContext)
       const vp = viewpointReadings(t, { site: viewSite(i.project, i.silhouetteGround), contrast: i.silhouetteContrast, context, viewpoints: i.silhouetteViewpoints })

@@ -16,6 +16,7 @@ import { NEUTRAL_TOWER } from '../lib/displayMode'
 import { useModeColours } from '../lib/displayModeHooks'
 import { useCommonsPreview } from '../lib/commons'
 import { commonsStoreys } from '../engine/commons'
+import { colorOf, GLASS } from '../lib/commonsMaterials'
 
 const XRAY_OPACITY = 0.18
 const CORE_COLOR = '#2b3f55'
@@ -72,11 +73,13 @@ export default function ImportedMass({ t, baseZ, xray }: { t: Tower; baseZ: numb
     <group position={[t.x, t.y, baseZ]} rotation={[0, 0, (t.rotation * Math.PI) / 180]} onPointerDown={(e) => { e.stopPropagation(); selectTower(t.id) }}>
       {geom && bands.map((b, i) => {
         const clip = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -(baseZ + b.z0)), new THREE.Plane(new THREE.Vector3(0, -1, 0), baseZ + b.z1), ...(section ? [sectionPlane] : [])]
-        const color = !byUse ? NEUTRAL_TOWER.fill : b.use === 'void' ? VOID_COLOR : USES[b.use].color
+        // Material tool (Board 4): Vancouver Commons' glass, when picked, in the Geometry view.
+        const glass = !byUse && t.commons?.materials ? colorOf(GLASS, t.commons.materials.glass) : null
+        const color = glass ?? (!byUse ? NEUTRAL_TOWER.fill : b.use === 'void' ? VOID_COLOR : USES[b.use].color)
         // Never tinted by selection: the selection is an outline (TowerGizmo), so the surface keeps the mode's colour.
         return (
           <mesh key={`${i}-${b.use}`} geometry={geom} castShadow={!xray} receiveShadow visible={!xray || anatomy.shell}>
-            <meshStandardMaterial color={color} roughness={0.9} metalness={0} side={THREE.DoubleSide} clippingPlanes={clip} transparent opacity={xray ? XRAY_OPACITY : 1} depthWrite={!xray} />
+            <meshStandardMaterial color={color} roughness={glass ? 0.25 : 0.9} metalness={glass ? 0.3 : 0} side={THREE.DoubleSide} clippingPlanes={clip} transparent opacity={xray ? XRAY_OPACITY : 1} depthWrite={!xray} />
           </mesh>
         )
       })}

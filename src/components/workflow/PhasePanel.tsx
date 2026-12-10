@@ -297,6 +297,11 @@ function PhaseLine({ board, phase, mode, active, info, home, counts }: { board: 
   }
   const loops = board.edges.filter((e) => back.has(edgeKey(e)) && order.includes(e.a) && order.includes(e.b))
   const n = order.length, here = order.filter((id) => phaseOf(id) === phase).length
+  // The editor lists the whole workflow; this line counts this mode's tools that run on this site, so it names the rest
+  // (the other mode's tools, and tools for the other site), and the two counts add up (10 Dec recorder note: 2 of 7 vs 9).
+  const all = useMemo(() => foldMerged(runOrder(board)).filter((id) => id !== 'start' && id !== 'enter'), [board])
+  const otherMode = all.filter((id) => !phases.includes(designNode(id)?.phase ?? home(id))).length
+  const otherSite = all.length - n - otherMode
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     const i = phases.indexOf(phase)
     const j = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? phases.length - 1 : null
@@ -347,7 +352,7 @@ function PhaseLine({ board, phase, mode, active, info, home, counts }: { board: 
       </ol>
       <div className="mt-0.5 flex items-center gap-1">
         <p className="min-w-0 flex-1 truncate text-meta text-muted">
-          {n ? <>You are in <span className="font-semibold" style={{ color: PHASE_COLOR[phase].ink }}>{PHASE_NAME[phase]}</span>: {here} of {n} tools{loops.length ? ` · ${loops.length} loop${loops.length > 1 ? 's' : ''}` : ''}</>
+          {n ? <>You are in <span className="font-semibold" style={{ color: PHASE_COLOR[phase].ink }}>{PHASE_NAME[phase]}</span>: {here} of {n} tools{otherMode > 0 && <span title={`The workflow holds ${all.length} tools: ${otherMode} more in ${mode === 'model' ? 'Presentation' : 'the model phases'}${otherSite > 0 ? `, ${otherSite} for the other site` : ''}`}> (+{otherMode} in {mode === 'model' ? 'Presentation' : 'Model'})</span>}{otherSite > 0 && <span title="Tools in the workflow that run on the other site only"> (+{otherSite} other site)</span>}{loops.length ? ` · ${loops.length} loop${loops.length > 1 ? 's' : ''}` : ''}</>
             : <>You are in <span className="font-semibold" style={{ color: PHASE_COLOR[phase].ink }}>{PHASE_NAME[phase]}</span> · no tools in the workflow yet: Edit adds some</>}
         </p>
         <PhaseNav phase={phase} mode={mode} />

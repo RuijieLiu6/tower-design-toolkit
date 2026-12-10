@@ -6,6 +6,10 @@
 export interface NodeNeeds { reads: string[]; asks: string[] }
 
 export const NODE_NEEDS: Record<string, NodeNeeds> = {
+  'built.tower-height': { reads: ['each tower’s height and storeys', 'the height lines of the site limits and the VTC rules'], asks: ['the height (Massing), or the crown top for Vancouver Commons'] },
+  'built.material': { reads: ['the facade’s glass area (Facade: glazing & bird safety)', 'the planted ribbon area of Vancouver Commons'], asks: ['the glass, ribbon planting and podium finish'] },
+  'built.room-facade': { reads: ['the storey heights', 'the facade faces, their window-to-wall ratios and the bird-collision zone'], asks: ['the level and the facing', 'the facing’s window-to-wall ratio'] },
+  'built.skyline-view': { reads: ['each tower’s storey outlines', 'the City’s view-cone origins and named viewpoints', 'the ridge line read from Queen Elizabeth Park'], asks: ['the viewpoint'] },
   'built.vtc-rules': { reads: ['each tower’s height, floors and uses', 'the competition block'], asks: ['the FSR tier you claim', 'whether the below-grade transit link is designed'] },
   'built.fsr': { reads: ['every floor’s area and use', 'the site area (the block, or the study site’s parcels)'], asks: [] },
   'built.viewcones': { reads: ['each tower’s outline and top height', 'the ground elevation', 'the City view cones'], asks: ['a Real Vancouver tower position'] },

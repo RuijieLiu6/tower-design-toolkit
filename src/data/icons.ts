@@ -8,7 +8,7 @@ import {
   OctagonX, Orbit, Origami, Palette, PanelsTopLeft, Paperclip, Pentagon, PersonStanding, PlugZap, Presentation, Puzzle, Ratio, Rocket,
   Sailboat, Scale, Shapes, Shell, ShieldQuestionMark, ShoppingBag, Sigma, Snowflake, Sofa, Sparkles, Sprout, SquareParking, Star,
   Store, Sun, SunDim, SunMedium, Sunrise, Target, Telescope, Tent, TrainFront, TramFront, Trees, Triangle, Trophy, Umbrella, Users,
-  WandSparkles, Wind, Wrench, Eye, Plane, Zap, Kite,
+  WandSparkles, Wind, Wrench, Eye, Plane, Zap, Kite, ScanLine, Combine, Mountain,
   type LucideIcon,
 } from '../components/icons'
 import {
@@ -141,6 +141,8 @@ export const NODE_ICONS: Record<string, LucideIcon> = {
   'built.wind-study': FlagIcon,
   'built.wind-screen': Wind,
   'built.silhouette': Skyline,
+  // Board 4's nodes (10 Dec demo)
+  'built.tower-height': ScanLine, 'built.material': Combine, 'built.room-facade': WindowSky, 'built.skyline-view': Mountain,
   // Sun & Wind Studio port (16 Nov): a sail in the wind, taken out of the community pool (no free filled glyph reads "pedestrian wind comfort").
   // Sun & Wind Studio port, engine 2 (17 Nov): a sun at full strength, beside the plate-depth screen's light bulb.
   // Engine 3 (17 Nov): an open window with air passing through it.

@@ -125,6 +125,14 @@ const ART: Record<string, (c: Ctx) => ReactNode> = {
   // Green and shared levels: a tower with a planted band and a shared band across it, the gap between them dashed.
   'built.sky-villages': (c) => <>{plate(c)}{box(c, 5, 5, 0.9, 6, 6, 3.2)}{box(c, 4.4, 4.4, 4.1, 7.2, 7.2, 1, 'g')}{box(c, 5, 5, 5.1, 6, 6, 3.4)}{box(c, 4.4, 4.4, 8.5, 7.2, 7.2, 1, 'a')}{box(c, 5, 5, 9.5, 6, 6, 3)}</>,
   // Storey height by use: three storeys in section, the middle one taller, a height bar beside them.
+  // Height (Board 4): a tower beside a measuring rod in the phase colour.
+  'built.tower-height': (c) => <>{plate(c)}{tower(c, 13, 6, 5, 4.5, 4.5)}{box(c, 2, 11.5, 0.9, 1, 1, 14, 'a')}{line(iso(2.5, 12, 15.2), iso(6, 9.5, 14), A(c, 2), 1, '1.4 1.4')}</>,
+  // Material (Board 4): glass, a green band and a stone podium, stacked.
+  'built.material': (c) => <>{plate(c)}{box(c, 3, 3, 0.9, 10, 10, 3)}{box(c, 4.5, 4.5, 3.9, 7, 7, 4, 'w')}{box(c, 4.5, 4.5, 7.9, 7, 7, 1.6, 'g')}{box(c, 4.5, 4.5, 9.5, 7, 7, 4, 'a')}</>,
+  // Room Facade (Board 4): one bay of a storey, glass between spandrels.
+  'built.room-facade': (c) => <>{plate(c)}{box(c, 4, 4, 0.9, 8, 8, 2.2)}{box(c, 4, 4, 3.1, 8, 8, 6, 'w')}{box(c, 4, 4, 9.1, 8, 8, 2.2, 'a')}</>,
+  // Skyline view (Board 4): the tower and the ridge behind it, seen from a point in front.
+  'built.skyline-view': (c) => <>{plate(c)}<path d="M4 18 L14 11 L22 15 L30 9 L44 17" fill="none" stroke={A(c, 1)} strokeWidth={1.4} strokeLinejoin="round" />{tower(c, 12, 6, 6, 4, 4)}<circle cx={9} cy={36} r={2.2} fill={A(c, 2)} /><circle cx={9} cy={36} r={0.9} fill="#fff" />{line([9, 36], iso(8, 8, 8), A(c, 2), 1, '1.5 1.8')}</>,
   'built.f2f-use': (c) => <>{plate(c)}{box(c, 3, 3, 0.9, 9, 9, 3)}{box(c, 3, 3, 3.9, 9, 9, 4.6, 'a')}{box(c, 3, 3, 8.5, 9, 9, 3)}
     {line(iso(13.5, 3, 3.9), iso(13.5, 3, 8.5), A(c, 2), 1.2)}<circle cx={iso(13.5, 3, 3.9)[0]} cy={iso(13.5, 3, 3.9)[1]} r={0.9} fill={A(c, 2)} /><circle cx={iso(13.5, 3, 8.5)[0]} cy={iso(13.5, 3, 8.5)[1]} r={0.9} fill={A(c, 2)} /></>,
   // Daylight screen: a window wall, warm light on the floor beside it, the deep middle in grey, the reach dashed.

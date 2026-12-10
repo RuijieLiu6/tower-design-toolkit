@@ -330,6 +330,24 @@ export const ALL_BUILT_NODES: NodeDef[] = [
     human: 'Passive House or targets plus a Low Carbon Energy System; which system the City recognises as an LCES; the structural material strategy; whether PV is worth its own embodied carbon on BC’s low-carbon grid; confirming all of it with an energy modeller and an LCA practitioner.',
     limits: 'Screening, not compliance. Limits are as read in research P04 r2 (two critique rounds, no final gate). The energy estimate uses team end-use presets, not an EMG v3.0 model; embodied carbon uses team bands from a 30-storey archetype; PV uses a clear-sky model with approximate sunshine (no weather file) scaled to Canadian averages.',
     packet: 'P04' },
+  // Board 4's thirteen workflow nodes (10 Dec 2026 demo, branch demo/vancouver-commons): four the app held only inside
+  // other tools. Each is a thin panel over readings other engines already make; none adds a check of its own.
+  { id: 'built.tower-height', name: 'Height', category: 'SITE', phase: 'basic', priority: 'core', status: 'built', projects: ['vtc', 'city'], defaultOff: true,
+    question: 'How tall is the tower, in storeys and to the top, and where does that sit against the site’s height limits?', jury: ['urban_integration_10'],
+    human: 'Which height to aim for inside the limits is a design and urban judgment.',
+    limits: 'Reads the Massing height (or, for Vancouver Commons, the roof and the crown top) and the height lines the Site limits and VTC hard rules already compute; adds no limit of its own.' },
+  { id: 'built.material', name: 'Material', category: 'SPAC', phase: 'advanced', priority: 'core', status: 'built', projects: ['vtc', 'city'], defaultOff: true,
+    question: 'What is the tower made of on the outside: the glass, the green ribbon bands and the podium finish, shown on the model?', jury: ['design_excellence_20'],
+    human: 'Material choice, colour and texture are design decisions made with samples and mock-ups.',
+    limits: 'Illustrative colours on the model only: no thermal, carbon or cost value is read from the choice. Areas shown are the engines’ planted ribbon and storey areas.' },
+  { id: 'built.room-facade', name: 'Room Facade', category: 'SPAC', phase: 'advanced', priority: 'core', status: 'built', projects: ['vtc', 'city'], defaultOff: true,
+    question: 'What does the facade of one room bay look like at a chosen level and facing: storey height, glass share, bird-collision zone?', jury: ['human_scale_40', 'design_excellence_20'],
+    human: 'The bay’s window, sill, shading and the room behind it are drawn and detailed by the architect.',
+    limits: 'Reads the Facade: glazing & bird safety inputs and faces (engine/facade.ts): the facing’s window-to-wall ratio and the collision-zone top; the storey height from the floor schedule. The bay is a one-panel elevation, not a detailed facade.' },
+  { id: 'built.skyline-view', name: 'Skyline view', category: 'PRES', phase: 'basic', priority: 'core', status: 'built', projects: ['vtc', 'city'], defaultOff: true,
+    question: 'How does the tower look from a named place in the city, against the horizon and the North Shore ridge?', jury: ['urban_integration_10', 'cultural_context_30'],
+    human: 'Whether the view is the right one is judged by people (the jury, the Urban Design Panel).',
+    limits: 'The outline from the Skyline silhouette’s viewpoint method (engine/silhouetteViewpoint.ts): the tower alone, drawn in true angles, with the ridge line where it was read (Queen Elizabeth Park); other towers and haze are not drawn.' },
 ]
 
 /**

@@ -62,6 +62,8 @@ export const NODE_CONTROLS: Record<string, string[]> = {
   'built.core-lifts': ['core'], 'built.egress': ['core'], 'built.life-safety': ['core'], 'built.structure': ['anatomy'],
   // Node placement (21 Nov): Storey height by use acts in place (Use typical, the storey height per use).
   'built.f2f-use': ['f2f-use-set'],
+  // Board 4's nodes (demo/vancouver-commons, components/fourNodes.tool.tsx).
+  'built.tower-height': ['tower-height-set'], 'built.material': ['material-set'], 'built.room-facade': ['room-facade-set'], 'built.skyline-view': ['skyline-view-set'],
   // Sun & Wind Studio tools (components/sw/sw.tool.tsx): their settings and the towers' façade zones.
   'built.sw-shadow': ['sw-sun-set'], 'built.sw-sun-faces': ['sw-hour-set'], 'built.sw-pv': ['sw-pv-set', 'facade-zones'],
   'built.sw-wind-comfort': ['sw-wind-set'], 'built.sw-wind-height': ['sw-wind-set'], 'built.sw-rain-water': ['sw-rain-set'], 'built.sw-rain-faces': ['sw-rain-set'],

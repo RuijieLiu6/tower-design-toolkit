@@ -56,6 +56,8 @@ export interface CommonsSpec {
   /** The plate the storey-local floor outlines were taken at (R254: 47.46 m). */
   refSide: number
   levels: CommonsLevel[]
+  /** Material tool (Board 4): the surface picks drawn on the model (ids in lib/commonsMaterials.ts); absent = the neutral model. */
+  materials?: { glass: string; green: string; podium: string } | null
 }
 
 export const PANELS = 120

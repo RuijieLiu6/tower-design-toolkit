@@ -289,6 +289,12 @@ export function towerAxo(aspect: number, insets: { top: number; bottom: number }
  * eye-level views go back to the City orbit first, since they hold their own cameras.
  */
 /** Frames points from a given elevation and an azimuth turned from the usual view (Vancouver Commons frames its tower low, from the south-west). */
+/** Frames points from a given elevation and a frame azimuth (degrees clockwise from the model's +y: where the camera stands). */
+export function flyToFitAz(points: [number, number, number][], elevationDeg: number, azimuthDeg: number, minSpan = 300) {
+  leaveEyeLevel()
+  flyTo(fitPoints(points, { aspect: viewAspect(), insets: { ...overlayInsets(), side: 0.03 }, elevationDeg, azimuthDeg, minSpan }))
+}
+
 export function flyToFitAt(points: [number, number, number][], elevationDeg: number, turnDeg: number, minSpan = 300) {
   leaveEyeLevel()
   flyTo(fitPoints(points, { aspect: viewAspect(), insets: { ...overlayInsets(), side: 0.03 }, elevationDeg, azimuthDeg: 180 + turnDeg + upNorthDeg(), minSpan }))

@@ -110,7 +110,8 @@ type StartWay = 'case' | 'import' | 'type'
  */
 export function MassingStart() {
   const { project, site } = useStore(useShallow((s) => ({ project: s.project, site: s.citySite })))
-  const [way, setWay] = useState<StartWay | null>(null)
+  // Vancouver Commons' steps live under Typology: a project that holds the entry opens there (after Options, a reload).
+  const [way, setWay] = useState<StartWay | null>(() => (useStore.getState().towers[useStore.getState().project].some((t) => t.commons) ? 'type' : null))
   const needSite = project === 'city' && !site
   const opt = 'flex min-w-0 flex-col items-center gap-1.5 rounded-lg border px-0.5 py-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40'
   const tile = (on: boolean) => `${opt} ${on ? 'border-accent bg-accent/[0.08] text-ink' : 'border-line bg-panel text-ink hover:border-accent'}`
