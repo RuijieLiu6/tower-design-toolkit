@@ -5,6 +5,7 @@ import { VTC_NORTH_DEG } from '../context'
 import { toExportScene } from '../lib/interchange/converters'
 import { useImportStore } from '../lib/import/store'
 import { CITY_ORIGIN, useStore } from '../store'
+import { commonsDataNow } from '../lib/commons'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let rhino: Promise<any> | null = null
@@ -25,7 +26,7 @@ export function exportScene() {
   const s = useStore.getState()
   const meshes = useImportStore.getState().meshes
   // Roles, uses, levels and provenance travel as user strings, so uploading the export reads back the same model.
-  return toExportScene(s.towers[s.project], s.models[s.project], { project: s.project, northDeg: s.project === 'vtc' ? VTC_NORTH_DEG : 0, groundElevation: s.groundElevation, utmOrigin: s.project === 'city' ? CITY_ORIGIN : null, meshOf: (id) => meshes[id] })
+  return toExportScene(s.towers[s.project], s.models[s.project], { project: s.project, northDeg: s.project === 'vtc' ? VTC_NORTH_DEG : 0, groundElevation: s.groundElevation, utmOrigin: s.project === 'city' ? CITY_ORIGIN : null, meshOf: (id) => meshes[id], commonsPodium: commonsDataNow()?.podium ?? null })
 }
 /** The massing as a file for other software (.3dm, OBJ + MTL zip, .glb), made in this browser; the outcome in words. */
 export async function exportModel(kind: ModelFormat): Promise<string> {

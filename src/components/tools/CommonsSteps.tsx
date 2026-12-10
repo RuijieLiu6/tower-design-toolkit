@@ -10,6 +10,7 @@ import { ribbonArea, treesShown, type CommonsParams } from '../../engine/commons
 import { applyCommonsPlate, applyCommonsProgramme, commitCommonsPreview, commonsDataNow, previewCommons, setCommons, useCommonsPreview } from '../../lib/commons'
 import { breakStep } from '../../lib/project/history'
 import Help from '../Help'
+import { flyToFitAt } from '../VistaLook'
 
 type Step = 'plate' | 'view' | 'ribbons' | 'ground'
 // Silhouettes in the Tower form tiles' style (26 × 38).
@@ -35,7 +36,12 @@ export default function CommonsSteps() {
   const [open, setOpen] = useState<Step | null>(c ? 'plate' : null)
   const [busy, setBusy] = useState(false)
   const pick = async (k: Step) => {
-    if (k === 'plate' && !c) { setBusy(true); await applyCommonsPlate(); setBusy(false) }
+    if (k === 'plate' && !c) {
+      setBusy(true); await applyCommonsPlate(); setBusy(false)
+      // Frame the whole tower, crown height included, so every step after this one is seen whole.
+      const n = useStore.getState().towers[useStore.getState().project].find((x) => x.commons)
+      if (n) flyToFitAt([[n.x - 60, n.y - 40, 0], [n.x + 80, n.y + 40, 0], [n.x, n.y, 305]], 22, -45, 200)
+    }
     setOpen((o) => (o === k && c ? null : k))
   }
   const set = (patch: Partial<CommonsParams>) => { if (t && c) setCommons(t.id, patch) }

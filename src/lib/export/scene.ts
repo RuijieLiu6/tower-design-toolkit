@@ -25,6 +25,8 @@ export interface SceneOptions {
   /** Imported masses: the stored mesh (tower frame, metres, Z up). */
   meshOf: (meshId: string) => { positions: ArrayLike<number>; indices: ArrayLike<number> } | undefined
   date?: string
+  /** Vancouver Commons podium parts (src/data/vancouverCommons.json), when the entry's data are loaded. */
+  commonsPodium?: import('../../engine/commons').PodiumData | null
 }
 
 const hex = (c: string): RGB => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]

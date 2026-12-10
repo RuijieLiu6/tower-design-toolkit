@@ -98,8 +98,20 @@ export function place(s: CommonsSpec, ring: P2[], z: number, scale = 1): P2[] {
 
 /** The storey's plate outline (tower frame, 120 points). */
 export const outerAt = (s: CommonsSpec, L: CommonsLevel) => place(s, plateRing(s.side, s.corner), L.z0)
-/** The storey's floor outline: its own (scaled with the plate) or the plate. */
-export const floorAt = (s: CommonsSpec, L: CommonsLevel) => (L.floor ? place(s, L.floor, L.z0, s.side / s.refSide) : outerAt(s, L))
+/**
+ * Whether a storey's own floor outline is built yet: the Forest Hall's glass line comes with the podium (step 4), the
+ * belt galleries with the ribbon run that rises from them (Sky Commons: run 2, Cloud Garden: run 3; step 3). Before
+ * that the storey is the plain plate, so step 1 is one plate, extruded.
+ */
+export function floorBuilt(s: CommonsSpec, L: CommonsLevel): boolean {
+  if (!L.floor) return false
+  if (L.n.startsWith('Forest Hall')) return s.podium
+  if (L.n.startsWith('Sky Commons')) return s.runs >= 2
+  if (L.n.startsWith('Cloud Garden')) return s.runs >= 3
+  return true
+}
+/** The storey's floor outline: its own (scaled with the plate) once built, else the plate. */
+export const floorAt = (s: CommonsSpec, L: CommonsLevel) => (L.floor && floorBuilt(s, L) ? place(s, L.floor, L.z0, s.side / s.refSide) : outerAt(s, L))
 
 export const ringArea = (r: P2[]) => Math.abs(signed(r))
 const signed = (r: P2[]) => r.reduce((a, [x, y], i) => { const [x2, y2] = r[(i + 1) % r.length]; return a + x * y2 - x2 * y }, 0) / 2
@@ -155,7 +167,7 @@ export function crownBlades(s: CommonsSpec): { base: P2[]; top: P2[]; z0: number
   for (let i = 0; i < PANELS; i++) {
     const p = ring[i], d = Math.hypot(p[0], p[1]) || 1, n: P2 = [p[0] / d, p[1] / d], tg: P2 = [-n[1], n[0]]
     // Lower toward the rounded corners (the crown's top runs between crownMin and crownTop).
-    const m = i % 30, corner = Math.max(0, 1 - Math.abs(m - 15) / 6)
+    const m = i % 30, corner = 0.6 * Math.max(0, 1 - Math.abs(m - 15) / 3) ** 2
     const z1 = s.crownTop - (s.crownTop - s.crownMin) * corner
     const foot: P2[] = [[-0.3, -THICK / 2], [DEPTH - 0.3, -THICK / 2], [DEPTH - 0.3, THICK / 2], [-0.3, THICK / 2]].map(([u, v]) => [p[0] + (n[0] * u + tg[0] * v) / k, p[1] + (n[1] * u + tg[1] * v) / k] as P2)
     // The blades lean on: the twist rate carries on above the roof.
@@ -252,7 +264,7 @@ export interface PodiumData {
 export function towerMesh(s: CommonsSpec): Mesh {
   const out: Mesh = { positions: [], indices: [] }
   for (const L of s.levels) {
-    if (L.floor) { prismOf(floorAt(s, L), L.z0, L.z1, out); prismOf(outerAt(s, L), L.z0, Math.min(L.z1, L.z0 + 0.5), out) }
+    if (floorBuilt(s, L)) { prismOf(floorAt(s, L), L.z0, L.z1, out); prismOf(outerAt(s, L), L.z0, Math.min(L.z1, L.z0 + 0.5), out) }
     else prismOf(notchedRing(s, L), L.z0, L.z1, out)
   }
   return out

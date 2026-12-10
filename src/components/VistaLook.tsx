@@ -288,6 +288,12 @@ export function towerAxo(aspect: number, insets: { top: number; bottom: number }
  * leave free, north up (Ruijie, 4 Nov: a picked neighbourhood fills the view). Plan stays a top view; Inspect and the
  * eye-level views go back to the City orbit first, since they hold their own cameras.
  */
+/** Frames points from a given elevation and an azimuth turned from the usual view (Vancouver Commons frames its tower low, from the south-west). */
+export function flyToFitAt(points: [number, number, number][], elevationDeg: number, turnDeg: number, minSpan = 300) {
+  leaveEyeLevel()
+  flyTo(fitPoints(points, { aspect: viewAspect(), insets: { ...overlayInsets(), side: 0.03 }, elevationDeg, azimuthDeg: 180 + turnDeg + upNorthDeg(), minSpan }))
+}
+
 export function flyToFit(points: [number, number, number][], minSpan = 300) {
   leaveEyeLevel()
   const mode = useVistaLook.getState().mode

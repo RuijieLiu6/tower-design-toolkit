@@ -18,6 +18,7 @@ import { buildScene, LAYER, type ExportCurve, type ExportScene, type ExportSolid
 import { earcutFlat } from '../import/rhino'
 import type { Item, NodeOutput } from '../workflowLogic'
 import { ROLE_LABEL, type InterchangeModel, type ModelElement, type Pt } from './model'
+import { cellsMesh, crownMesh, podiumMesh, type Mesh } from '../../engine/commons'
 
 /** Towers in the project that came from this model (the person may have deleted or added some since). */
 export const modelTowers = (model: InterchangeModel, towers: Tower[]) => towers.filter((t) => t.imported?.source?.modelId === model.id)
@@ -306,6 +307,8 @@ export function toExportScene(towers: Tower[], model: InterchangeModel | null, o
     const m = t.imported
     const el = (id?: string) => (id && model ? model.elements.find((e) => e.id === id) : undefined)
     for (const s of m.storeys) {
+      // Vancouver Commons: the crown storeys are read by the checks as structure only; the blades are exported below.
+      if (t.commons && !s.hasFloor) continue
       const outer = s.loops.filter((l) => ringArea(l) > 0).map((l) => placeRing(t, l))
       const holes = s.loops.filter((l) => ringArea(l) < 0).map((l) => placeRing(t, l))
       if (!outer.length) continue
@@ -334,7 +337,18 @@ export function toExportScene(towers: Tower[], model: InterchangeModel | null, o
       const a = (t.rotation * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a)
       const positions: number[] = []
       for (let i = 0; i < mesh.positions.length; i += 3) { const x = mesh.positions[i], y = mesh.positions[i + 1]; positions.push(t.x + x * c - y * sn, t.y + x * sn + y * c, mesh.positions[i + 2]) }
-      add({ name: `${t.name} · uploaded mesh`, layer: ROLE_LAYER.reference, color: [170, 176, 184], positions, indices: Array.from(mesh.indices), strings: { role: 'ignore', tower: t.name, element_id: `${t.id}-mesh`, source: `uploaded ${m.format}: ${m.fileName} (reference only: the storeys above carry the roles)` } })
+      if (!t.commons) add({ name: `${t.name} · uploaded mesh`, layer: ROLE_LAYER.reference, color: [170, 176, 184], positions, indices: Array.from(mesh.indices), strings: { role: 'ignore', tower: t.name, element_id: `${t.id}-mesh`, source: `uploaded ${m.format}: ${m.fileName} (reference only: the storeys above carry the roles)` } })
+    }
+    // Vancouver Commons (engine/commons.ts): the parts the storeys do not hold, each on its own layer.
+    if (t.commons) {
+      const a = (t.rotation * Math.PI) / 180, c = Math.cos(a), sn = Math.sin(a)
+      const place = (q: Mesh) => { const p: number[] = []; for (let i = 0; i < q.positions.length; i += 3) { const x = q.positions[i], y = q.positions[i + 1]; p.push(t.x + x * c - y * sn, t.y + x * sn + y * c, q.positions[i + 2]) } return p }
+      const parts: [string, string, RGB, Mesh, string][] = [
+        ['crown blades', 'Vancouver Commons::Crown blades', [236, 236, 232], crownMesh(t.commons), 'blade crown, one blade per facade panel (Ground and roof step)'],
+        ['podium parts', 'Vancouver Commons::Podium', [200, 196, 188], podiumMesh(t.commons, o.commonsPodium ?? null), 'east wing and canopies from the entry model (Ground and roof step)'],
+        ['green ribbons', 'Vancouver Commons::Planting', [95, 154, 79], cellsMesh(t.commons), 'planted ribbon cells (Green ribbons step)'],
+      ]
+      for (const [name, layer, color, q, source] of parts) if (q.indices.length) add({ name: `${t.name} · ${name}`, layer, color, positions: place(q), indices: q.indices, strings: { role: 'ignore', tower: t.name, element_id: `${t.id}-${name.replace(/ /g, '-')}`, source } })
     }
     // Core: a centred square of the core share (LOD 100), so an upload of the export measures the same share.
     const plate = typicalPlateArea(t)

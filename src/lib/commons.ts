@@ -4,7 +4,7 @@
 // never saved with the autosave; a reopened project gets it back from `commons`.
 import { tagByBands, towerPatch } from '../engine/imported'
 import {
-  cellsMesh, commonsImported, commonsPlanters, commonsSpec, crownMesh, mergeMeshes, plateParams, podiumMesh, towerMesh,
+  cellsMesh, commonsImported, commonsPlanters, commonsSpec, plateParams, towerMesh,
   type CommonsData, type CommonsParams, type CommonsSpec, type Mesh,
 } from '../engine/commons'
 import type { Tower, UseId } from '../engine/types'
@@ -89,9 +89,10 @@ const entryOf = (m: Mesh, notes: string[]): MeshEntry => ({
   positions: new Float32Array(m.positions), indices: new Uint32Array(m.indices), openSegments: new Float32Array(0), flippedTriangles: new Uint32Array(0), health: [],
   report: { objects: 1, triangles: m.indices.length / 3, sources: ['Vancouver Commons shaped in the toolkit (engine/commons.ts)'], skipped: [], notes, unitNote: 'metres', northNote: 'project frame' },
 })
-/** The shaped tower as one mesh: storeys (cells cut in), crown blades, podium parts. */
+/** The shaped tower's storeys as one mesh (cells cut in); the crown, podium and planting are drawn and exported on their own. */
 export function commonsMeshEntry(spec: CommonsSpec, d: CommonsData | null): MeshEntry {
-  return entryOf(mergeMeshes([towerMesh(spec), crownMesh(spec), podiumMesh(spec, d?.podium ?? null)]), [])
+  void d
+  return entryOf(towerMesh(spec), [])
 }
 /** The planted cells (export layer of their own). */
 export const commonsCellsMesh = (spec: CommonsSpec) => cellsMesh(spec)
